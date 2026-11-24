@@ -17,7 +17,14 @@ export function useSavedRegions() {
   let codes: string[] = [];
   try { const parsed: unknown = JSON.parse(raw); if (Array.isArray(parsed)) codes = parsed.filter((v): v is string => typeof v === "string" && /^\d{5}$/.test(v)); } catch { /* Ignore malformed local storage. */ }
   function toggle(code: string) {
-    const next = codes.includes(code) ? codes.filter(c => c !== code) : [...new Set([...codes, code])];
+    let current: string[] = [];
+    try {
+      const parsed: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
+      if (Array.isArray(parsed)) current = parsed.filter((v): v is string => typeof v === "string" && /^\d{5}$/.test(v));
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
+    }
+    const next = current.includes(code) ? current.filter(c => c !== code) : [...new Set([...current, code])];
     localStorage.setItem(key, JSON.stringify(next));
     window.dispatchEvent(new Event("dasibom:saved"));
   }

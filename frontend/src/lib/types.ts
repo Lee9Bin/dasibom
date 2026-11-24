@@ -8,7 +8,7 @@ export type Crowd = { baseYmd:string; cnctrRate:string; tAtsNm:string };
 export type Metric={code:string;name:string;theme:string;value:number};
 export type RadarMetric={theme:string;value:number|null};
 export type MetricsResponse={status:string;baseYm:string|null;items:Metric[];radar:RadarMetric[];attractionScore:number|null;message:string|null;source:string};
-export type RecommendationCategory={items:Place[];available:number;shown:number};
+export type RecommendationCategory={items:Place[];available?:number;shown:number;status?:"LIVE"|"EMPTY"|"ERROR"};
 export type Recommendations={categories:Record<"ATTRACTION"|"FOOD"|"STAY",RecommendationCategory>;fetchedAt:string;source:string};
 export const themes = [{id:"",name:"모든 여행"},{id:"NATURE",name:"자연과 야외"},{id:"HEALING",name:"쉼과 힐링"},{id:"CULTURE",name:"문화와 예술"},{id:"FOOD",name:"미식 여행"},{id:"STAY",name:"머무는 여행"},{id:"ACTIVITY",name:"체험과 활동"}];
 export function themeName(id:string) { return themes.find(t=>t.id===id)?.name ?? "지역 여행"; }
@@ -16,3 +16,5 @@ export function safeTourImage(url?:string) {
   if(!url) return null;
   try { const u=new URL(url);return u.hostname === "tong.visitkorea.or.kr" && ["https:","http:"].includes(u.protocol) ? url.replace(/^http:/,"https:") : null; } catch { return null; }
 }
+
+export type ThemeDiscovery={status:"LIVE"|"PARTIAL"|"ERROR"|"UNAVAILABLE";theme:string;label:string;baseYm:string|null;items:{code:string;value:number}[];availableCount:number;totalRegions:number;rule:string;source:string};

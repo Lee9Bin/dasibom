@@ -21,11 +21,13 @@ public class CatalogService {
     public List<Region> editorial() { return all().stream().filter(r->r.getLatitude()!=null&&r.getLongitude()!=null&&r.getAnchorPlace()!=null).toList(); }
     public Map<String,Object> summary(Region r,boolean withHero) {
         Map<String,Object> result = new LinkedHashMap<>();
-        result.put("code",r.getCode());result.put("name",r.getName());result.put("areaCode",r.getAreaCode());result.put("areaName",r.getAreaName());
+        result.put("code",r.getCode());result.put("name",r.getName());result.put("areaCode",r.getAreaCode());result.put("areaName",RegionNames.displayArea(r));
         result.put("tagline",r.getTagline());result.put("theme",r.getTheme());result.put("latitude",r.getLatitude());result.put("longitude",r.getLongitude());
         result.put("anchorPlace",r.getAnchorPlace());result.put("populationStatus",r.getPopulationStatus());result.put("halfPrice",r.isHalfPrice());result.put("source","출처: ⓒ한국관광공사");
-        var hero=withHero?heroPhoto(r):null;result.put("heroPhoto",hero);
-        result.put("dataStatus",withHero?(hero==null?"UNAVAILABLE":"LIVE"):"NOT_REQUESTED");result.put("hiddenScore",null);result.put("attractionScore",null);
+        Map<String,Object> hero=null;String status="NOT_REQUESTED";
+        if(withHero)try{hero=heroPhoto(r);status=hero==null?"UNAVAILABLE":"LIVE";}catch(TourApiClient.TourApiException e){status="ERROR";}
+        result.put("heroPhoto",hero);
+        result.put("dataStatus",status);result.put("hiddenScore",null);result.put("attractionScore",null);
         result.put("likes",withHero?likes.countByIdRegionCode(r.getCode()):0);
         return result;
     }
@@ -43,10 +45,12 @@ public class CatalogService {
         Region region=find(code);
         // A bounded discovery set avoids pages filled by one photo shoot. Public responses are not persisted.
         var params=Map.of("keyword",region.getName(),"arrange","C");
-        var first=api.fetchPage("PhotoGalleryService1/gallerySearchList1",params,100,1);
+        TourApiClient.PagedResult first;boolean failed=false;
+        try{first=api.fetchPage("PhotoGalleryService1/gallerySearchList1",params,100,1);}
+        catch(TourApiClient.TourApiException e){first=new TourApiClient.PagedResult(List.of(),0,1,100);failed=true;}
         List<JsonNode> rows=new ArrayList<>(first.items());
         List<Map<String,Object>> candidates=new ArrayList<>();
-        try { candidates.addAll(awardPhotos(region)); } catch (TourApiClient.TourApiException ignored) { /* Gallery remains usable. */ }
+        try { candidates.addAll(awardPhotos(region)); } catch (TourApiClient.TourApiException ignored) { failed=true; }
         try(var executor=java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {
             List<java.util.concurrent.Callable<List<JsonNode>>> tasks=new ArrayList<>();
             for(int n=2;n<=Math.min(3,(first.totalCount()+99)/100);n++) {
@@ -58,6 +62,8 @@ public class CatalogService {
             } catch(InterruptedException e) { Thread.currentThread().interrupt(); }
         }
         for(JsonNode n:rows) if(matchesPhotoRegion(region,n)&&safeImage(n.path("galWebImageUrl").asText())!=null) candidates.add(photo(n,region.getName()));
+        if(candidates.isEmpty())try{candidates.addAll(placePhotos(region));}catch(TourApiClient.TourApiException e){failed=true;}
+        if(candidates.isEmpty()&&failed)throw new TourApiClient.TourApiException("PHOTO_UPSTREAM_UNAVAILABLE");
         var selected=PhotoSelection.diverse(candidates);
         int from=Math.min(selected.size(),(page-1)*size),to=Math.min(selected.size(),from+size);
         List<Map<String,Object>> visible=new ArrayList<>();
@@ -70,20 +76,31 @@ public class CatalogService {
         return new PhotoPage(List.copyOf(visible),page,size,selected.size(),to<selected.size());
     }
     private Map<String,Object> heroPhoto(Region region) {
-        var photos=photos(region,12,1);return photos.isEmpty()?null:photos.getFirst();
+        boolean failed=false;
+        try {
+            var candidates=api.fetch("PhotoGalleryService1/gallerySearchList1",Map.of("keyword",region.getName(),"arrange","C"),100).stream()
+                .filter(n->matchesPhotoRegion(region,n)&&safeImage(n.path("galWebImageUrl").asText())!=null).limit(6).map(n->photo(n,region.getName())).toList();
+            var found=firstAvailable(candidates);if(found!=null)return found;
+        } catch(TourApiClient.TourApiException e){failed=true;}
+        var fallback=firstAvailable(placePhotos(region));if(fallback!=null)return fallback;
+        if(failed)throw new TourApiClient.TourApiException("PHOTO_UPSTREAM_UNAVAILABLE");
+        return null;
     }
-    private List<Map<String,Object>> photos(Region region,int rows,int limit) {
-        List<Map<String,Object>> photos=new ArrayList<>(); Set<String> urls=new HashSet<>();
-        for(JsonNode n:api.fetch("PhotoGalleryService1/gallerySearchList1",Map.of("keyword",region.getName(),"arrange","C"),rows)) {
-            if(!matchesPhotoRegion(region,n))continue;
-            String url=safeImage(n.path("galWebImageUrl").asText());
-            if(url==null || !urls.add(url) || !api.imageAvailable(url))continue;
-            photos.add(Map.of("id",n.path("galContentId").asText(),"url",url,"title",n.path("galTitle").asText(),
-                "photographer",n.path("galPhotographer").asText(),"location",n.path("galPhotographyLocation").asText(),
-                "month",n.path("galPhotographyMonth").asText(),"copyrightType",n.path("cpyrhtDivCd").asText("CHECK_SOURCE"),"source","출처: ⓒ한국관광콘텐츠랩"));
-            if(photos.size()>=limit)break;
+    private Map<String,Object> firstAvailable(List<Map<String,Object>> candidates) {
+        try(var executor=java.util.concurrent.Executors.newFixedThreadPool(6)) {
+            var tasks=candidates.stream().limit(6).<java.util.concurrent.Callable<Map<String,Object>>>map(p->()->api.imageAvailable(String.valueOf(p.get("url")))?p:null).toList();
+            for(var future:executor.invokeAll(tasks,4,java.util.concurrent.TimeUnit.SECONDS))try{var p=future.get();if(p!=null)return p;}catch(Exception ignored){}
+        }catch(InterruptedException e){Thread.currentThread().interrupt();}
+        return null;
+    }
+    private List<Map<String,Object>> placePhotos(Region region) {
+        List<Map<String,Object>> result=new ArrayList<>();
+        for(JsonNode n:places(region.getCode())) {
+            String url=safeImage(n.path("firstimage").asText());if(url==null)continue;
+            Map<String,Object> p=new LinkedHashMap<>();p.put("id","place-"+n.path("contentid").asText());p.put("url",url);p.put("title",n.path("title").asText());
+            p.put("photographer","");p.put("location",n.path("addr1").asText());p.put("month","");p.put("copyrightType",n.path("cpyrhtDivCd").asText("CHECK_SOURCE"));p.put("source","출처: ⓒ한국관광공사");p.put("photoType","PLACE");p.put("placeName",n.path("title").asText());result.add(p);
         }
-        return photos;
+        return result;
     }
     private Map<String,Object> photo(JsonNode n,String regionName){
         Map<String,Object> p=new LinkedHashMap<>();p.put("id",n.path("galContentId").asText());p.put("url",safeImage(n.path("galWebImageUrl").asText()));p.put("title",n.path("galTitle").asText());p.put("photographer",n.path("galPhotographer").asText());p.put("location",n.path("galPhotographyLocation").asText());p.put("month",n.path("galPhotographyMonth").asText());p.put("copyrightType",n.path("cpyrhtDivCd").asText("CHECK_SOURCE"));p.put("photoType","GALLERY");String venue=n.path("galSearchKeyword").asText("").split(",")[0].trim();p.put("placeName",venue.isBlank()||venue.contains("공모전")||venue.contains("사진기자단")?n.path("galTitle").asText():venue);p.put("keywords",n.path("galSearchKeyword").asText());p.put("regionName",regionName);p.put("source","출처: ⓒ한국관광콘텐츠랩");return p;
@@ -100,23 +117,29 @@ public class CatalogService {
         }
         return result;
     }
-    public Map<String,Object> today() {
+    private record DailyDiscovery(LocalDate date,Map<String,Object> result) {}
+    private volatile DailyDiscovery dailyDiscovery;
+
+    public synchronized Map<String,Object> today() {
         LocalDate today=LocalDate.now(ZoneId.of("Asia/Seoul"));
+        if(dailyDiscovery!=null && dailyDiscovery.date().equals(today))return dailyDiscovery.result();
         var eligible=all().stream().filter(r->!"NONE".equals(r.getPopulationStatus())||r.isHalfPrice()).sorted(Comparator.comparing(Region::getCode)).toList();
         List<Map.Entry<Region,Map<String,Object>>> awarded=new ArrayList<>();
         VisitorInsightService.Snapshot snapshot=new VisitorInsightService.Snapshot(null,Map.of(),Map.of());
+        boolean complete=true;
         try(var executor=java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()){
             var visitorFuture=executor.submit(visitors::latest);
-            var futures=eligible.stream().map(r->RegionCodes.currentCode(r.getCode()).substring(0,2)).distinct().collect(java.util.stream.Collectors.toMap(a->a,a->executor.submit(()->api.fetch("PhokoAwrdService/phokoAwrdList",Map.of("lDongRegnCd",a,"arrange","C"),100))));Map<String,List<JsonNode>> byArea=new HashMap<>();for(var future:futures.entrySet())try{byArea.put(future.getKey(),future.getValue().get());}catch(Exception ignored){}
+            var futures=eligible.stream().map(r->RegionCodes.currentCode(r.getCode()).substring(0,2)).distinct().collect(java.util.stream.Collectors.toMap(a->a,a->executor.submit(()->api.fetch("PhokoAwrdService/phokoAwrdList",Map.of("lDongRegnCd",a,"arrange","C"),100))));Map<String,List<JsonNode>> byArea=new HashMap<>();for(var future:futures.entrySet())try{byArea.put(future.getKey(),future.getValue().get());}catch(Exception ignored){complete=false;}
             for(Region region:eligible){var photos=awardPhotos(region,byArea.getOrDefault(RegionCodes.currentCode(region.getCode()).substring(0,2),List.of()));if(!photos.isEmpty())awarded.add(Map.entry(region,photos.getFirst()));}
-            try{snapshot=visitorFuture.get();}catch(Exception ignored){}
+            try{snapshot=visitorFuture.get();}catch(Exception ignored){complete=false;}
         }
+        if(!complete || snapshot.hiddenScores().isEmpty())return Map.of("status","PENDING","message","오늘의 여행 정보를 확인하고 있어요.");
         final var visitorSnapshot=snapshot;
         awarded.sort(Comparator.<Map.Entry<Region,Map<String,Object>>>comparingInt(e->visitorSnapshot.hiddenScores().getOrDefault(e.getKey().getCode(),0)).reversed().thenComparing(e->e.getKey().getCode()));
         boolean hasVisitorData=!snapshot.hiddenScores().isEmpty();
         if(hasVisitorData) awarded.removeIf(e->visitorSnapshot.hiddenScores().getOrDefault(e.getKey().getCode(),-1)<50);
         if(!awarded.isEmpty()){
-            var selected=awarded.get(Math.floorMod(today.toEpochDay(),awarded.size()));var result=summary(selected.getKey(),false);result.put("heroPhoto",selected.getValue());result.put("dataStatus","LIVE");result.put("hiddenScore",snapshot.hiddenScores().get(selected.getKey().getCode()));result.put("selectionType",hasVisitorData?"LOW_VISITOR_AWARD_ROTATION":"AWARD_ROTATION");result.put("selectionReason",hasVisitorData?"정책지역 중 방문량이 비교 지역의 하위 절반에 속하고 관광사진 수상작이 있는 곳":"방문량 자료를 확인하지 못해 정책지역의 관광사진 수상작을 기준으로 소개합니다.");result.put("visitorDataAsOf",snapshot.asOf());result.put("candidateCount",awarded.size());result.put("date",today.toString());return result;
+            var selected=awarded.get(Math.floorMod(today.toEpochDay(),awarded.size()));var result=summary(selected.getKey(),false);result.put("heroPhoto",selected.getValue());result.put("dataStatus","LIVE");result.put("hiddenScore",snapshot.hiddenScores().get(selected.getKey().getCode()));result.put("selectionType","LOW_VISITOR_AWARD_ROTATION");result.put("selectionReason","정책지역 중 방문량이 비교 지역의 하위 절반에 속하고 관광사진 수상작이 있는 곳");result.put("visitorDataAsOf",snapshot.asOf());result.put("candidateCount",awarded.size());result.put("date",today.toString());dailyDiscovery=new DailyDiscovery(today,Collections.unmodifiableMap(new LinkedHashMap<>(result)));return dailyDiscovery.result();
         }
         return Map.of("status","PENDING","message","오늘의 여행 사진을 준비하고 있어요.");
     }
@@ -153,6 +176,13 @@ public class CatalogService {
         String location=photo.path("galPhotographyLocation").asText();
         var local=java.util.regex.Pattern.compile("(^|[\\s,])"+java.util.regex.Pattern.quote(shortName)+"[시군]?(?=$|[\\s,])");
         if(local.matcher(location).find())return true;
+        // A concrete conflicting address is stronger evidence than search tags.
+        // Ignore province names ending in 시 (서울특별시, 세종특별자치시).
+        var administrative=java.util.regex.Pattern.compile("(?U)(?:^|[\\s,·()])([가-힣]+[시군구])(?=$|[\\s,·()])").matcher(location);
+        while(administrative.find()) {
+            String name=administrative.group(1);
+            if(!name.endsWith("특별시")&&!name.endsWith("광역시")&&!name.endsWith("특별자치시"))return false;
+        }
         // Require the full administrative name in keywords; 남해바다/영월관 are not region matches.
         var keyword=java.util.regex.Pattern.compile("(^|[\\s,])"+java.util.regex.Pattern.quote(regionName)+"(?=$|[\\s,])");
         return keyword.matcher(photo.path("galSearchKeyword").asText()).find();

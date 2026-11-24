@@ -41,4 +41,5 @@ test-results/
 .runtime/
 .idea/
 .tools/
+frontend/public/vendor/maplibre/
 !backend/gradle/wrapper/gradle-wrapper.jar

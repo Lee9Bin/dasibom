@@ -1,0 +1,11 @@
+import {describe,it,expect} from "vitest";
+import {buildCourse,coordinates,distanceKm,readDraft,encodeCourse,decodeCourse,type CoursePlace,type Draft} from "./itinerary";
+const p=(ref:string,x:string,code="51130"):CoursePlace=>({ref,provider:"TOUR",contentid:ref.split(':')[1],regionCode:code,title:ref,addr1:'원주시',contenttypeid:'12',mapx:x,mapy:'37.3',conditions:[],conditionStatus:'NOT_APPLICABLE'});
+describe('편집 가능한 일정',()=>{
+ it('다른 탭에서 삭제되었거나 손상된 저장값 때문에 화면이 멈추지 않는다',()=>{expect(readDraft(null,'51130')).toBeNull();expect(readDraft(undefined,'51130')).toBeNull();expect(readDraft('{broken','51130')).toBeNull();expect(readDraft({refs:[]},'51130')).toBeNull();});
+ it('같은 지역의 좌표가 있는 장소만 가까운 순서로 중복 없이 고른다',()=>{const a=p('TOUR:1','127.9'),b=p('TOUR:2','128'),c=p('TOUR:3','127.91');expect(buildCourse([a,b,c,p('TOUR:4','0'),p('TOUR:5','127.9001','11110')],a,'51130',4).map(v=>v.ref)).toEqual(['TOUR:1','TOUR:3','TOUR:2']);});
+ it('다른 공급자의 같은 실제 장소를 중복해서 담지 않는다',()=>{const a=p('TOUR:1','127.9'),copy={...a,ref:'PET:1',provider:'PET' as const};expect(buildCourse([a,copy],a,'51130',4)).toHaveLength(1);});
+ it('잘못된 좌표와 다른 지역 출발점은 사용하지 않는다',()=>{expect(coordinates(p('TOUR:1',''))).toBeNull();expect(coordinates(p('TOUR:1','NaN'))).toBeNull();expect(buildCourse([],p('TOUR:1','127.9','11110'),'51130',3)).toEqual([]);expect(distanceKm(p('TOUR:1','127.9'),p('TOUR:2','127.9'))).toBe(0);});
+ it('저장과 공유는 지역, 길이, 선택 순서만 왕복하고 원천 정보를 넣지 않는다',()=>{const d:Draft={version:1,regionCode:'51130',duration:'DAY',refs:['PET:126644','TOUR:2']};expect(decodeCourse(encodeCourse(d),'51130')).toEqual(d);expect(decodeCourse(encodeCourse(d),'11110')).toBeNull();expect(readDraft(JSON.stringify({...d,title:'원천 데이터'}),'51130')).toBeNull();});
+ it('악성 링크, 중복, 과다 장소, 잘못된 공급자를 거부한다',()=>{const d={version:1,regionCode:'51130',duration:'HALF',refs:['PET:1','PET:1']};expect(readDraft(JSON.stringify(d),'51130')).toBeNull();expect(readDraft(JSON.stringify({...d,refs:Array.from({length:9},(_,i)=>`PET:${i}`)}),'51130')).toBeNull();expect(readDraft(JSON.stringify({...d,refs:['http:123']}),'51130')).toBeNull();expect(decodeCourse('a'.repeat(2001),'51130')).toBeNull();expect(decodeCourse('!invalid','51130')).toBeNull();});
+});

@@ -4,6 +4,9 @@
   "private": true,
   "engines": { "node": ">=22" },
   "scripts": {
+    "prepare:map": "node scripts/prepare-map-worker.mjs",
+    "predev": "npm run prepare:map",
+    "prebuild": "npm run prepare:map",
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
     "start": "next start --hostname 127.0.0.1",

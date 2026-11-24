@@ -61,7 +61,7 @@ public class MetricService {
             if(!LABELS.containsKey(code))continue;
             double value;
             try{value=Double.parseDouble(row.path(prefix+"Val").asText().replace(",",""));}catch(NumberFormatException e){continue;}
-            if(!Double.isFinite(value)||value<0||value>100)continue;
+            if(!Double.isFinite(value)||value<0)continue;
             out.put(code,Map.of("code",code,"name",row.path(prefix+"Nm").asText(LABELS.get(code)),"theme",THEMES.getOrDefault(code,"OTHER"),"value",value));
         }
         return List.copyOf(out.values());

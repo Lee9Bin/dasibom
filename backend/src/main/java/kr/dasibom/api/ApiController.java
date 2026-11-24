@@ -21,7 +21,8 @@ public class ApiController {
     @GetMapping("/home/today") public Object today(){return catalog.today();}
     @GetMapping("/regions") public Object regions(@RequestParam(defaultValue="") @Size(max=80) String q,@RequestParam(defaultValue="") String theme,@RequestParam(defaultValue="") String areaCode,@RequestParam(defaultValue="") String policy,@RequestParam(defaultValue="false") boolean featured,@RequestParam(defaultValue="false") boolean withHero,@RequestParam(defaultValue="0") @Min(0) @Max(10000) int page,@RequestParam(defaultValue="20") @Min(1) @Max(300) int size){
         var source=featured?catalog.editorial():catalog.all();
-        var matches=source.stream().filter(r->r.getName().contains(q)||r.getAreaName().contains(q)).filter(r->theme.isBlank()||r.getTheme().equals(theme)).filter(r->areaCode.isBlank()||r.getAreaCode().equals(areaCode)).filter(r->policy.isBlank()||("HALF_PRICE".equals(policy)?r.isHalfPrice():r.getPopulationStatus().equals(policy))).toList();
+        String query=q.replace('\u00a0',' ').strip();
+        var matches=source.stream().filter(r->RegionNames.matches(r,query)).filter(r->theme.isBlank()||r.getTheme().equals(theme)).filter(r->RegionNames.matchesArea(r,areaCode)).filter(r->policy.isBlank()||("HALF_PRICE".equals(policy)?r.isHalfPrice():r.getPopulationStatus().equals(policy))).toList();
         return Map.of("items",matches.stream().skip((long)page*size).limit(size).map(r->catalog.summary(r,withHero)).toList(),"total",matches.size(),"page",page,"size",size);
     }
     @GetMapping("/regions/{code}") public Object region(@PathVariable @Pattern(regexp="\\d{5}") String code,@RequestParam(defaultValue="true") boolean withHero){return catalog.summary(catalog.find(code),withHero);}

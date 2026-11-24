@@ -5,7 +5,8 @@ test("홈에서 지역 검색, 상세, 저장, 공유 흐름",async({page})=>{
  await page.getByRole("textbox",{name:"지역 검색"}).fill("원주");await page.getByRole("button",{name:"검색",exact:true}).click();
  await expect(page.locator(".region-card")).toHaveCount(1);await page.locator(".region-card").click();
  await expect(page.getByRole("heading",{name:"원주시",exact:true})).toBeVisible();
- await page.getByRole("button",{name:"여행 저장",exact:true}).click();await expect(page.getByRole("button",{name:"저장됨",exact:true})).toBeVisible();
+ await page.getByRole("button",{name:"지역 저장",exact:true}).click();await expect(page.getByRole("button",{name:"지역 저장됨",exact:true})).toBeVisible();
+ await page.reload();await expect(page.getByRole("button",{name:"지역 저장됨",exact:true})).toBeVisible();
  await page.getByRole("link",{name:"저장한 여행"}).click();await expect(page.locator(".region-card")).toHaveCount(1);
 });
 test("레이아웃이 화면을 넘치지 않고 빈 검색을 설명한다",async({page})=>{
