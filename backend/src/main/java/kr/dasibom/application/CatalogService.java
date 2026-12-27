@@ -146,10 +146,29 @@ public class CatalogService {
     public List<JsonNode> places(String code) {
         Region r=find(code);return api.fetch("KorService2/areaBasedList2",Map.of("lDongRegnCd",RegionCodes.currentCode(r.getCode()).substring(0,2),"lDongSignguCd",RegionCodes.currentCode(r.getCode()).substring(2),"arrange","Q","contentTypeId","12"),12);
     }
+    // The provider matches substrings. Pin only names verified for this district
+    // and editorial anchor. Changing an anchor must invalidate the override.
+    private record Anchor(String regionCode, String name) {}
+    private static final Map<Anchor, String> FORECAST_NAMES = Map.of(
+        new Anchor("48850", "하동 최참판댁"), "최참판댁",
+        new Anchor("48840", "남해 독일마을"), "독일마을",
+        new Anchor("43150", "의림지"), "제천 의림지와 제림"
+    );
+
     public List<JsonNode> crowding(String code) {
-        Region r=find(code);Map<String,String> params=new LinkedHashMap<>();params.put("areaCd",RegionCodes.currentCode(r.getCode()).substring(0,2));params.put("signguCd",RegionCodes.currentCode(r.getCode()));
-        if(r.getAnchorPlace()!=null&&!r.getAnchorPlace().isBlank())params.put("tAtsNm",r.getAnchorPlace());
-        return api.fetch("TatsCnctrRateService/tatsCnctrRatedList",params,30);
+        Region region = find(code);
+        String district = RegionCodes.currentCode(region.getCode());
+        String anchor = Objects.toString(region.getAnchorPlace(), "").strip();
+        String exactName = FORECAST_NAMES.get(new Anchor(region.getCode(), anchor));
+        Map<String, String> params = new LinkedHashMap<>();
+        params.put("areaCd", district.substring(0, 2));
+        params.put("signguCd", district);
+        if (!anchor.isEmpty()) params.put("tAtsNm", exactName == null ? anchor : exactName);
+
+        return api.fetch("TatsCnctrRateService/tatsCnctrRatedList", params, 30).stream()
+            .filter(row -> district.equals(row.path("signguCd").asText()))
+            .filter(row -> exactName == null || exactName.equals(row.path("tAtsNm").asText().strip()))
+            .toList();
     }
     public Map<String,Object> liveResponse(List<?> items,String source) {
         Map<String,Object> result=new LinkedHashMap<>();
