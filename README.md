@@ -1,72 +1,119 @@
-# 다시봄, 한국
+<p align="center">
+  <a href="https://dasibom.3.34.136.59.sslip.io/"><img src="docs/images/cover.svg" width="100%" alt="다시봄, 한국 · 사진으로 발견한 동네, 데이터로 고른 하루"></a>
+</p>
 
-한국관광공사 관광사진·관광지·관광지 집중률 예측으로 지역 여행을 발견하는 웹 서비스.
+<p align="center">
+  <strong><a href="https://dasibom.3.34.136.59.sslip.io/">오늘의 발견 ↗</a></strong>
+  &nbsp; · &nbsp; <a href="https://dasibom.3.34.136.59.sslip.io/explore">전국 252개 지역 둘러보기</a>
+  &nbsp; · &nbsp; <a href="https://dasibom.3.34.136.59.sslip.io/methodology">추천 기준과 출처</a>
+  &nbsp; · &nbsp; <a href="docs/operations.md">운영 가이드</a>
+</p>
 
-공모전 OpenAPI 활용 방식과 화면별 호출은 [`docs/api-compliance.md`](docs/api-compliance.md)에 정리했습니다.
+**다시봄, 한국**은 익숙한 여행지에서 조금 벗어나고 싶은 사람을 위한 국내 여행 서비스입니다. 관광사진 수상작으로 덜 알려진 동네를 발견하고, 마음에 든 관광지에 사람이 덜 몰릴 날을 골라보세요. 로그인 없이 이용할 수 있습니다.
 
-## 제공 기능
+## 하동 최참판댁에 언제 가면 한적할까요?
 
-- 공식 코드표 기준 전국 252개 시군구 검색과 전국 시군구 경계 지도
-- 인구감소지역 89곳, 관심지역 18곳, 현재 반값여행 25곳 필터와 방문량 기반 숨은 점수
-- 방문량이 낮은 정책지역 중 관광사진 수상작을 보유한 후보를 날짜별로 선정하는 오늘의 동네
-- 관광 서비스 12개와 문화자원 5개의 수요 지표, 관련 지표를 묶은 6축 레이더 차트
-- 관광지·음식점·숙박을 각각 최대 50곳까지 조회수 기준으로 큐레이션
-- 수상작을 우선하되 장소별 대표 사진을 선별하는 갤러리와 추가 불러오기
-- 향후 30일 관광지 집중률 히트맵과 가장 한적한 날짜 3개 추천
-- 브라우저 여행 저장, 익명 좋아요/취소, 카카오 SDK 연동 및 네이티브 공유, 지역별 Open Graph
-- 화면 요청 시 공공 API 실시간 호출, 공공 API 응답 DB 저장·장기 캐시 미사용
+[하동군의 한적한 날짜 열기](https://dasibom.3.34.136.59.sslip.io/regions/48850#quiet)에서 달력의 옅은 칸을 찾아보세요. 한국관광공사가 예측한 **최참판댁 한 곳의 집중률**을 오늘부터 30일 동안 비교해 낮은 날짜 3개를 먼저 보여줍니다.
 
-자원 수요 API가 빈 결과를 반환하면 17개 지표를 임의로 생성하지 않고 원천 데이터 대기 상태를 표시합니다. 반값여행 참여지역 수는 제안서 작성 당시 16곳에서 현재 공식 페이지 25곳으로 확대된 값을 반영했습니다.
+[![최참판댁에서 비교한 30일 집중률과 한적한 날짜 세 개](docs/images/hadong-forecast.png)](https://dasibom.3.34.136.59.sslip.io/regions/48850#quiet)
 
-2026-09-24 개선 사항과 후속 과제는 [`docs/quality-release-2026-09-24.md`](docs/quality-release-2026-09-24.md), 추가 API 신청 여부는 [`docs/api-access-2026-09-24.md`](docs/api-access-2026-09-24.md)에 정리했습니다.
+2026년 12월 27일 조회 화면입니다. 이날은 1월 13일이 20.3으로 가장 낮았습니다. 집중률은 얼마나 붐빌지를 가늠하는 상대적인 값입니다. 예측은 조회일과 현장 상황에 따라 달라질 수 있습니다.
 
-## 개발
+## 여행지를 고르는 과정
 
-Node.js 22+, Java 21, Docker가 필요합니다.
+| 하고 싶은 일 | 다시봄에서 보는 정보 |
+| --- | --- |
+| 낯선 동네 발견하기 | [오늘의 발견](https://dasibom.3.34.136.59.sslip.io/)은 인구감소·관심지역 또는 반값여행 참여지역 중 방문량이 비교적 적고 관광사진 수상작이 있는 동네를 하루 한 곳 소개합니다. |
+| 조건에 맞춰 좁히기 | [경남에서 자연을 즐길 수 있는 인구감소지역](https://dasibom.3.34.136.59.sslip.io/explore?area=48&theme=NATURE&policy=DECLINING)처럼 시도·테마·정책을 함께 고릅니다. 검색 조건은 주소에 남아 뒤로 가거나 새로고침해도 유지됩니다. |
+| 사진과 장소 연결하기 | [하동 사진 산책](https://dasibom.3.34.136.59.sslip.io/regions/48850#photos)에서 촬영지와 출처를 보고, [관광지·음식점·숙박](https://dasibom.3.34.136.59.sslip.io/regions/48850#places)을 비교합니다. |
+| 방문일 정하기 | 같은 관광지의 날짜만 비교합니다. [구례군](https://dasibom.3.34.136.59.sslip.io/regions/46730#quiet)처럼 예측이 비어 있는 날에는 해당 지역의 다른 여행지를 둘러볼 수 있습니다. |
+| 저장하고 나누기 | [저장한 여행](https://dasibom.3.34.136.59.sslip.io/saved)은 이 브라우저에 남습니다. 익명 좋아요를 누르거나 지역 링크를 복사할 수 있습니다. 기기와 설정에 따라 기본 공유와 카카오 공유도 지원합니다. |
 
-1. `infra/.env.example`을 `infra/.env`로 복사하고 DB 비밀번호를 설정합니다.
-2. `docker compose --env-file infra/.env -f infra/compose.yaml up -d`
-3. `backend/.env.example`을 `backend/.env`로 복사해 DB 설정과 TourAPI 디코딩 키를 설정합니다.
-4. `bash scripts/backend-dev.sh`
-5. `cd frontend && npm ci && npm run dev`
+반려동물과 함께 간다면 장소별 동반 조건을 확인하세요. 가고 싶은 장소를 모아 [내 코스](https://dasibom.3.34.136.59.sslip.io/regions/48850#course)에 담고 순서를 바꿔 일정 링크로 공유할 수도 있습니다.
 
-관광사진·관광지·집중률은 지역 화면 요청 시 백엔드가 TourAPI를 실시간 호출합니다. 서비스키는 브라우저에 전달하지 않으며 공공 API 응답은 MySQL에 저장하지 않습니다. MySQL은 공식 지역 코드와 익명 좋아요 등 서비스 자체 데이터에만 사용합니다.
+### 지도의 색과 그래프를 읽는 법
 
-## 검증
+| [전국 지도](https://dasibom.3.34.136.59.sslip.io/explore) | [하동군 여행 수요](https://dasibom.3.34.136.59.sslip.io/regions/48850#metrics) |
+| :--- | :--- |
+| [![시군구별로 숨은 점수를 색으로 구분한 지도](docs/images/region-map.png)](docs/images/region-map.png) | [![하동군의 여섯 가지 테마와 17개 여행 수요 지표](docs/images/hadong-demand.png)](docs/images/hadong-demand.png) |
+| **숨은 점수**가 높을수록 기준일 방문량이 비교 지역 중 적은 편입니다. 회색은 비교할 자료가 없는 곳입니다. | **수요 지표 17개**는 관광 서비스 12개와 문화자원 5개입니다. 그래프는 관련 지표를 6개 테마로 묶어 보여줍니다. 검색·소비·언급량 등 관심의 크기를 읽을 때 쓰세요. |
 
-```sh
-cd backend && ./gradlew test bootJar
-cd ../frontend && npm run lint && npm test && npm run build -- --webpack
-PLAYWRIGHT_BASE_URL=https://your-domain.example npm run test:e2e
+- **지역 범위**는 2025년 12월 31일 기준 서비스 코드 252개입니다. 지도는 통계청 SGIS 기반의 [vuski/admdongkor 경계 자료](frontend/public/data/README.md)를 시군구로 병합·단순화했습니다. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- **정책 필터**는 인구감소지역 89곳, 관심지역 18곳, 반값여행 참여지역 25곳을 표시합니다. 반값여행 신청 기간과 예산은 지역별로 다릅니다. [공식 일정 확인](https://korean.visitkorea.or.kr/dgtourcard/tour50.do)
+- **관광정보와 예측**은 ⓒ한국관광공사, **관광사진**은 ⓒ한국관광콘텐츠랩에서 제공합니다. [화면별 OpenAPI와 데이터 처리 기준](docs/api-compliance.md)
+
+## 코드 둘러보기
+
+```text
+브라우저 ── Next.js 16 · React 19 · TypeScript · MapLibre
+                         │
+                  Spring Boot 3.5 · Java 21
+                         ├── 한국관광공사 TourAPI
+                         └── MySQL 8.4 · Flyway
 ```
 
-백엔드 통합 테스트는 Testcontainers의 독립 MySQL을 사용합니다. E2E는 TourAPI 운영계정이 연결된 서버에서 데스크톱·모바일의 검색/상세/저장을 확인합니다. 공개 서버 테스트에서 생성한 좋아요는 테스트 종료 시 취소합니다.
+Spring Boot에서 서비스키를 사용해 관광 데이터를 조회합니다. 공공 API 응답은 DB에 저장하지 않습니다. MySQL은 지역 코드와 익명 좋아요 등을 관리하고, 브라우저는 사용자가 저장한 지역과 일정 정보를 보관합니다.
 
-## EC2 운영 배포
+| 궁금한 점 | 읽어볼 코드 |
+| --- | --- |
+| 오늘의 동네는 어떻게 고르나요? | [방문량 순위](backend/src/main/java/kr/dasibom/application/VisitorInsightService.java) → [후보 선정과 날짜별 순환](backend/src/main/java/kr/dasibom/application/CatalogService.java) |
+| 검색 조건을 어떻게 유지하나요? | [탐색 화면과 URL](frontend/src/components/explorer.tsx) · [지도](frontend/src/components/region-map.tsx) |
+| 날짜가 중복되거나 다른 명소가 섞이면 어떻게 하나요? | [지역 코드 변환](backend/src/main/java/kr/dasibom/application/RegionCodes.java) → [관광지별 날짜 검증과 정렬](frontend/src/lib/forecast.ts) |
+| 여행 수요 지표는 어디서 계산하나요? | [지표 조회와 집계](backend/src/main/java/kr/dasibom/application/MetricService.java) · [지표 패널](frontend/src/components/metric-panel.tsx) |
 
-`infra/compose.production.yaml`: MySQL + Spring Boot + Next.js + Caddy. 빌드는 로컬에서 완료하고 실행 이미지만 전송합니다. Caddy가 인증서를 발급·갱신하고 HTTP를 HTTPS로 연결합니다.
+## 로컬에서 실행하기
 
-1. 전용 Amazon Linux 2023 EC2에서 `scripts/bootstrap-server.sh` 실행: Docker, Compose, 2GB 스왑.
-2. `/opt/dasibom/.env.production`을 예제에 맞게 작성하고 권한을 `600`으로 설정합니다. 실제 키는 저장소에 넣지 않습니다.
-3. `SSH_KEY=/path/to/key.pem SITE_HOST=your-domain.example bash scripts/deploy.sh ec2-user@host release-tag`
-
-### 비용과 가용성
-
-- 서울 `t3.micro`, gp3 8GiB, CPU credit standard. 앱/DB는 외부에 포트를 노출하지 않습니다.
-- 80/443만 공개하고 SSH는 관리자의 현재 IP만 허용합니다.
-- JVM/Node/MySQL 메모리 상한, 로그 파일당 5MB × 2개, 자동 재시작을 적용합니다.
-- 1GB 서버는 심사용 소규모 동시 접속을 목표로 합니다. 스왑은 메모리 급증 완충용이며 RAM의 대체물이 아닙니다.
-- 도메인 미보유 시 sslip.io의 IP 기반 호스트를 사용할 수 있습니다. 외부 DNS 서비스에 의존하며, EC2 중지/시작으로 공인 IP가 바뀌면 URL·인증서·Origin 설정을 함께 변경해야 합니다. 심사 기간에는 인스턴스를 계속 실행하세요.
-- 데이터베이스에는 공공 API 응답을 저장하지 않으며 지역 코드와 익명 좋아요만 Docker 볼륨에 보존됩니다. `docker compose down -v`는 이 데이터를 삭제하므로 사용하지 마세요. 현재 단일 서버 구성은 고가용성/외부 백업을 제공하지 않습니다.
-- 무료 플랜의 크레딧/만료일은 AWS 결제 콘솔에서 확인하세요. 비용 예산 알림은 실제 사용을 차단하는 한도가 아닙니다.
-
-### 점검/복구
+Node.js 22 이상, JDK 21, Docker Compose v2가 필요합니다. 저장소 루트에서 시작하세요.
 
 ```sh
-cd /opt/dasibom
-sudo docker compose --env-file .env.production -f compose.production.yaml ps
-sudo docker compose --env-file .env.production -f compose.production.yaml logs --tail 80 backend frontend caddy
-curl -f https://your-domain.example/api/health
+git clone https://github.com/Lee9Bin/dasibom.git
+cd dasibom
+cp -n infra/.env.example infra/.env
+cp -n backend/.env.example backend/.env
+cp -n frontend/.env.example frontend/.env.local
 ```
 
-이전 이미지 태그가 남아 있다면 `.env.production`의 `RELEASE`를 이전 값으로 바꾸고 `up -d --wait`로 되돌릴 수 있습니다. TourAPI가 빈 응답이나 오류를 반환하면 임의 데이터 대신 해당 화면의 안내 상태를 표시합니다.
+1. `infra/.env`의 `MYSQL_PASSWORD`와 `MYSQL_ROOT_PASSWORD`를 서로 다른 값으로 정합니다. `backend/.env`의 `DB_PASSWORD`에는 `MYSQL_PASSWORD`와 같은 값을 넣습니다.
+2. [공공데이터포털](https://www.data.go.kr/)에서 [사용할 API](docs/api-compliance.md)의 활용 승인을 받고 **디코딩된 인증키**를 `backend/.env`의 `TOUR_API_SERVICE_KEY`에만 넣습니다. `frontend/.env.local`의 카카오 JavaScript 키는 선택 사항입니다.
+3. 첫 터미널에서 MySQL과 백엔드를 실행합니다. 기본 포트는 각각 3307과 8080입니다.
+
+```sh
+docker compose --env-file infra/.env -f infra/compose.yaml up -d --wait
+bash scripts/backend-dev.sh
+```
+
+두 번째 터미널을 저장소 루트에서 열고 프런트엔드를 시작합니다.
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+[로컬 홈페이지](http://localhost:3000)와 [상태 API](http://localhost:3000/api/health)를 확인하세요. 상태가 `UP`이어도 관광 데이터가 비어 있다면 인증키와 해당 API의 승인 상태, 원천 제공 범위를 확인하세요.
+
+<details>
+<summary><strong>테스트와 프로덕션 빌드</strong></summary>
+
+저장소 루트에서 실행합니다. 백엔드 통합 테스트는 Testcontainers로 독립된 MySQL을 띄웁니다. 프런트엔드는 위의 `npm ci`를 마친 상태여야 합니다.
+
+```sh
+(cd backend && ./gradlew test bootJar)
+(cd frontend && npm run typecheck && npm run lint && npm test && npm run build -- --webpack)
+```
+
+브라우저 테스트는 로컬 서버를 실행한 상태에서 진행합니다. 테스트 중 익명 좋아요를 추가하고 취소하므로 테스트용 DB를 사용하세요.
+
+```sh
+cd frontend
+npx playwright install chromium
+PLAYWRIGHT_BASE_URL=http://localhost:3000 npm run test:e2e
+```
+
+[GitHub Actions 실행 내역](https://github.com/Lee9Bin/dasibom/actions/workflows/ci.yml) · [검사 항목](.github/workflows/ci.yml)
+
+</details>
+
+## 더 읽기
+
+[EC2 배포·점검·복구](docs/operations.md) · [API 활용 명세](docs/api-compliance.md) · [일정과 반려동물 동반 정보](docs/experience-course-2026-10-03.md) · [저장소 복원 이력](docs/archive-2026-11-24.md)

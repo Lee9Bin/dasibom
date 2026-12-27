@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">다시봄, 한국</title>
+  <desc id="desc">사진으로 발견한 동네, 데이터로 고른 하루. 옅은 햇살 아래 산과 강 사이로 작은 정자가 보입니다.</desc>
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".24">
+      <stop stop-color="#f6f3e9"/><stop offset=".56" stop-color="#f9f4e7"/><stop offset="1" stop-color="#f1e7cc"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#f9efd3"/><stop offset="1" stop-color="#b2cbbd"/>
+    </linearGradient>
+    <clipPath id="frame"><rect width="1200" height="320" rx="18"/></clipPath>
+    <g id="pine">
+      <path d="M-2 0 0-42 2 0z" fill="#513e2a"/>
+      <path d="M0-57Q5-40 11-34L6-35Q10-24 16-20L9-21Q14-12 19-9Q2-4-19-9L-11-21-16-20-6-35-11-34Q-4-43 0-57" fill="#214638"/>
+    </g>
+  </defs>
+  <g clip-path="url(#frame)">
+    <path fill="url(#sky)" d="M0 0H1200V320H0z"/>
+    <circle cx="931" cy="100" r="60" fill="#ed945d"/>
+    <g fill="none" stroke="#fff9e8" stroke-linecap="round">
+      <path d="M975 79h76m-51-9h77m-245 54h79m-123-8h88" stroke-width="5"/>
+      <path d="M697 88h60m-45-7h24m260-19h43" stroke-width="3"/>
+    </g>
+    <path fill="#d1d8bf" d="M298 320Q430 292 500 262C565 246 603 185 672 192S771 82 839 111 940 194 1008 133 1122 77 1200 29V320Z"/>
+    <path fill="#9eb8a1" d="M376 320Q491 306 553 287C683 241 718 140 806 156S933 204 1002 153 1112 122 1200 72V320Z"/>
+    <path fill="#789e86" d="M442 320C584 291 627 205 720 207S822 186 864 187 962 219 1011 197 1138 119 1200 132V320Z"/>
+    <path fill="#4e7965" d="M455 320C554 293 610 286 668 246S784 206 848 226L956 247 1053 218 1200 190V320Z"/>
+    <path fill="url(#water)" d="M479 320C552 299 601 297 654 277S798 248 753 240 706 229 782 226L898 225 1200 228V320Z"/>
+    <g stroke="#fff5d7" stroke-width="2.5" stroke-linecap="round" opacity=".88">
+      <path d="M799 236h110m-95 6h37m-87 29h52m46-6h37m-255 33h93m-51-10h61m-11 23h54m61-17h42"/>
+    </g>
+    <path fill="#315e4e" d="M1200 147C1138 159 1110 206 1030 211S917 220 863 227L1001 235C1058 238 1020 251 983 259L1200 299Z"/>
+    <g transform="translate(1010 247)">
+      <path fill="#ad7451" d="M-28 1v-32h4V1zm16 0v-32h4V1zm20 0v-32h4V1zm16 0v-32h4V1z"/>
+      <path fill="#a05739" d="M-32-34h64v6h-64zM-32-11h64v3h-64z"/>
+      <path fill="#18392f" d="M-44-42Q-27-36-9-51H9Q27-36 44-42L35-33Q0-29-35-33Z"/>
+      <path fill="none" stroke="#18392f" stroke-width="3" d="M-12-52Q0-49 12-52M0-51v-5"/>
+      <path fill="#203f35" d="M-36-4h72v5h-72z"/>
+    </g>
+    <use xlink:href="#pine" transform="translate(1095 244) scale(1.52)"/>
+    <use xlink:href="#pine" transform="translate(1066 248) scale(.85)"/>
+    <use xlink:href="#pine" transform="translate(1130 239) scale(1.14)"/>
+    <path fill="#214638" d="M1200 203C1141 201 1112 243 1051 242S982 251 930 258 813 267 867 273 1022 283 893 312L854 320H1200Z"/>
+    <path fill="#183b32" d="M1200 253C1162 246 1117 267 1069 281S960 295 914 320H1200Z"/>
+    <path fill="none" stroke="#385846" stroke-width="2.3" stroke-linecap="round" d="M764 62q9-2 13 5 1-7 10-10m14-12q6-1 10 4 2-6 8-8m-7 33q6-1 9 3 1-5 7-7"/>
+    <g transform="translate(77 72)" fill="#335c45">
+      <path d="M16 15C4 14 1 7 0 1c9 0 15 4 16 14m3-6Q20-6 36-7 35 7 19 9"/>
+      <path d="M10 23h17M18 22Q16 10 24 4" fill="none" stroke="#335c45" stroke-width="2.6" stroke-linecap="round"/>
+      <text x="53" y="19" font-family="Avenir Next, Arial, sans-serif" font-weight="600" font-size="16" letter-spacing="4">DASIBOM &#183; KOREA</text>
+    </g>
+    <text x="71" y="183" fill="#193f33" font-family="AppleMyungjo, Batang, Noto Serif CJK KR, serif" font-weight="700" font-size="78" letter-spacing="-3">다시봄, 한국</text>
+    <text x="77" y="243" fill="#3d5c4f" font-family="Apple SD Gothic Neo, Malgun Gothic, Noto Sans CJK KR, sans-serif" font-weight="500" font-size="28" letter-spacing="-.8">사진으로 발견한 동네, 데이터로 고른 하루</text>
+  </g>
+</svg>
