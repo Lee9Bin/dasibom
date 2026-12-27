@@ -11,23 +11,23 @@
 
 **다시봄, 한국**은 익숙한 여행지에서 조금 벗어나고 싶은 사람을 위한 국내 여행 서비스입니다. 관광사진 수상작으로 덜 알려진 동네를 발견하고, 마음에 든 관광지에 사람이 덜 몰릴 날을 골라보세요. 로그인 없이 이용할 수 있습니다.
 
-## 하동 최참판댁에 언제 가면 한적할까요?
+## 최참판댁은 언제 한적할까요?
 
 [하동군의 한적한 날짜 열기](https://dasibom.3.34.136.59.sslip.io/regions/48850#quiet)에서 달력의 옅은 칸을 찾아보세요. 한국관광공사가 예측한 **최참판댁 한 곳의 집중률**을 오늘부터 30일 동안 비교해 낮은 날짜 3개를 먼저 보여줍니다.
 
 [![최참판댁에서 비교한 30일 집중률과 한적한 날짜 세 개](docs/images/hadong-forecast.png)](https://dasibom.3.34.136.59.sslip.io/regions/48850#quiet)
 
-2026년 12월 27일 조회 화면입니다. 이날은 1월 13일이 20.3으로 가장 낮았습니다. 집중률은 얼마나 붐빌지를 가늠하는 상대적인 값입니다. 예측은 조회일과 현장 상황에 따라 달라질 수 있습니다.
+2026년 12월 27일에 조회했을 때는 1월 13일의 집중률이 20.3으로 가장 낮았습니다. 집중률은 얼마나 붐빌지를 가늠하는 상대적인 값입니다. 예측은 조회일과 현장 상황에 따라 달라질 수 있습니다.
+
+[하동의 모바일 날짜표 보기](docs/images/hadong-mobile.png) · [구례의 예측 미제공 화면 보기](docs/images/gurye-mobile.png)
 
 ## 여행지를 고르는 과정
 
-| 하고 싶은 일 | 다시봄에서 보는 정보 |
-| --- | --- |
-| 낯선 동네 발견하기 | [오늘의 발견](https://dasibom.3.34.136.59.sslip.io/)은 인구감소·관심지역 또는 반값여행 참여지역 중 방문량이 비교적 적고 관광사진 수상작이 있는 동네를 하루 한 곳 소개합니다. |
-| 조건에 맞춰 좁히기 | [경남에서 자연을 즐길 수 있는 인구감소지역](https://dasibom.3.34.136.59.sslip.io/explore?area=48&theme=NATURE&policy=DECLINING)처럼 시도·테마·정책을 함께 고릅니다. 검색 조건은 주소에 남아 뒤로 가거나 새로고침해도 유지됩니다. |
-| 사진과 장소 연결하기 | [하동 사진 산책](https://dasibom.3.34.136.59.sslip.io/regions/48850#photos)에서 촬영지와 출처를 보고, [관광지·음식점·숙박](https://dasibom.3.34.136.59.sslip.io/regions/48850#places)을 비교합니다. |
-| 방문일 정하기 | 같은 관광지의 날짜만 비교합니다. [구례군](https://dasibom.3.34.136.59.sslip.io/regions/46730#quiet)처럼 예측이 비어 있는 날에는 해당 지역의 다른 여행지를 둘러볼 수 있습니다. |
-| 저장하고 나누기 | [저장한 여행](https://dasibom.3.34.136.59.sslip.io/saved)은 이 브라우저에 남습니다. 익명 좋아요를 누르거나 지역 링크를 복사할 수 있습니다. 기기와 설정에 따라 기본 공유와 카카오 공유도 지원합니다. |
+1. **동네 발견하기** &nbsp; [오늘의 발견](https://dasibom.3.34.136.59.sslip.io/)은 인구감소·관심지역 또는 반값여행 참여지역 중 방문량이 비교적 적고 관광사진 수상작이 있는 동네를 하루 한 곳 소개합니다.
+2. **조건 좁히기** &nbsp; [경남에서 자연을 즐길 수 있는 인구감소지역](https://dasibom.3.34.136.59.sslip.io/explore?area=48&theme=NATURE&policy=DECLINING)처럼 시도·테마·정책을 함께 고릅니다. 뒤로 가거나 새로고침해도 주소에 담긴 조건이 유지됩니다.
+3. **장소 찾기** &nbsp; [하동 사진 산책](https://dasibom.3.34.136.59.sslip.io/regions/48850#photos)에서 촬영지와 출처를 보고 [관광지·음식점·숙박](https://dasibom.3.34.136.59.sslip.io/regions/48850#places)을 비교합니다.
+4. **방문일 정하기** &nbsp; 한 관광지의 날짜별 집중률을 비교합니다. [구례군](https://dasibom.3.34.136.59.sslip.io/regions/46730#quiet)처럼 예측이 비어 있는 날에는 같은 지역의 다른 여행지로 안내합니다.
+5. **저장하고 나누기** &nbsp; [저장한 여행](https://dasibom.3.34.136.59.sslip.io/saved)은 이 브라우저에 남습니다. 익명 좋아요를 누르거나 지역 링크를 복사할 수 있습니다. 기기와 설정에 따라 기본 공유와 카카오 공유도 지원합니다.
 
 반려동물과 함께 간다면 장소별 동반 조건을 확인하세요. 가고 싶은 장소를 모아 [내 코스](https://dasibom.3.34.136.59.sslip.io/regions/48850#course)에 담고 순서를 바꿔 일정 링크로 공유할 수도 있습니다.
 
@@ -54,12 +54,10 @@
 
 Spring Boot에서 서비스키를 사용해 관광 데이터를 조회합니다. 공공 API 응답은 DB에 저장하지 않습니다. MySQL은 지역 코드와 익명 좋아요 등을 관리하고, 브라우저는 사용자가 저장한 지역과 일정 정보를 보관합니다.
 
-| 궁금한 점 | 읽어볼 코드 |
-| --- | --- |
-| 오늘의 동네는 어떻게 고르나요? | [방문량 순위](backend/src/main/java/kr/dasibom/application/VisitorInsightService.java) → [후보 선정과 날짜별 순환](backend/src/main/java/kr/dasibom/application/CatalogService.java) |
-| 검색 조건을 어떻게 유지하나요? | [탐색 화면과 URL](frontend/src/components/explorer.tsx) · [지도](frontend/src/components/region-map.tsx) |
-| 날짜가 중복되거나 다른 명소가 섞이면 어떻게 하나요? | [지역 코드 변환](backend/src/main/java/kr/dasibom/application/RegionCodes.java) → [관광지별 날짜 검증과 정렬](frontend/src/lib/forecast.ts) |
-| 여행 수요 지표는 어디서 계산하나요? | [지표 조회와 집계](backend/src/main/java/kr/dasibom/application/MetricService.java) · [지표 패널](frontend/src/components/metric-panel.tsx) |
+- **오늘의 동네** &nbsp; [방문량 순위](backend/src/main/java/kr/dasibom/application/VisitorInsightService.java) → [후보 선정과 날짜별 순환](backend/src/main/java/kr/dasibom/application/CatalogService.java)
+- **지역 필터** &nbsp; [탐색 화면과 URL](frontend/src/components/explorer.tsx) · [지도](frontend/src/components/region-map.tsx)
+- **방문일 추천** &nbsp; [지역 코드 변환](backend/src/main/java/kr/dasibom/application/RegionCodes.java) → [관광지별 날짜 검증과 정렬](frontend/src/lib/forecast.ts)
+- **여행 수요** &nbsp; [지표 조회와 집계](backend/src/main/java/kr/dasibom/application/MetricService.java) · [지표 패널](frontend/src/components/metric-panel.tsx)
 
 ## 로컬에서 실행하기
 
